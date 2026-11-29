@@ -1,0 +1,42 @@
+# Public website access for search and AI discovery
+User-agent: *
+Allow: /
+
+# OpenAI / ChatGPT Search
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+# OpenAI model-training crawler
+User-agent: GPTBot
+Allow: /
+
+# Google Search and Gemini grounding/training preference
+User-agent: Googlebot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+# Microsoft Bing and Copilot
+User-agent: Bingbot
+Allow: /
+
+# Anthropic / Claude
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+# Anthropic model-training crawler
+User-agent: ClaudeBot
+Allow: /
+
+# Perplexity
+User-agent: PerplexityBot
+Allow: /
+
+Sitemap: https://bharatskill48-sketch.github.io/skill-bharat-education/sitemap.xml
