@@ -1,4 +1,7 @@
+
+# SKILL BHARAT EDUCATION
 # Public website access for search and AI discovery
+
 User-agent: *
 Allow: /
 
@@ -13,10 +16,11 @@ Allow: /
 User-agent: GPTBot
 Allow: /
 
-# Google Search and Gemini grounding/training preference
+# Google Search
 User-agent: Googlebot
 Allow: /
 
+# Google AI services
 User-agent: Google-Extended
 Allow: /
 
@@ -31,7 +35,6 @@ Allow: /
 User-agent: Claude-User
 Allow: /
 
-# Anthropic model-training crawler
 User-agent: ClaudeBot
 Allow: /
 
@@ -39,4 +42,5 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
-Sitemap: https://bharatskill48-sketch.github.io/skill-bharat-education/sitemap.xml
+# Official Sitemap
+Sitemap: https://skill-bharat-education.com/sitemap.xml
