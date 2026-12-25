@@ -156,7 +156,7 @@ showStatus(out,ok,ok?'VALID / VERIFIED':'INVALID / UNVERIFIED');
 ].forEach(x=>addRow(out,...x));
 }else{
 showStatus(out,true,'PUBLISHED MARKSHEET — RECORD FOUND');
-addRow(out,'Government Registration','Govt.Reg.WB-15-0156718');
+addRow(out,'Government udyam Registration','Govt.Reg.WB-15-0156718');
 /* IMPORTANT: show the human-readable serial stored in publicMarksheets.
    Keep the Firestore document ID only as the QR lookup key. */
 const publicSerial=d.marksheetNo||d.markSheetNo||d.serialNumber||'';
