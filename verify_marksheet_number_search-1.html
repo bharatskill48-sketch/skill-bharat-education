@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#073b78">
+<title>Certificate & Marksheet Verification | SKILL BHARAT EDUCATION</title>
+<style>
+:root{--blue:#073b78;--deep:#052954;--gold:#d9a52b}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5fa;color:#18253a;font-family:Arial,sans-serif}
+.top{background:linear-gradient(120deg,#052954,#1265a7);color:#fff;text-align:center;padding:18px 12px}
+.logo{width:min(90%,340px);max-height:130px;object-fit:contain;background:#fff;border-radius:8px;padding:5px}
+.top h1{font-size:clamp(20px,4vw,28px);margin:10px 0 4px}
+.top p{margin:4px}
+.nav{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;background:#fff;padding:12px;position:sticky;top:0}
+.nav a{background:var(--blue);color:#fff;text-decoration:none;padding:10px 16px;border-radius:7px;font-weight:bold}
+main{max-width:850px;margin:22px auto;padding:0 12px}
+.panel{background:white;border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #0000000c}
+h2{color:var(--blue);margin-top:0}
+label{font-weight:bold}
+input,select{width:100%;padding:12px;margin:8px 0 12px;border:1px solid #cbd5e1;border-radius:7px;font-size:16px}
+button{padding:12px 18px;border:0;border-radius:7px;background:var(--blue);color:#fff;font-weight:bold;font-size:15px}
+button:disabled{opacity:.6}
+.status{display:inline-block;padding:8px 12px;border-radius:8px;font-weight:800}
+.valid{background:#e7f7eb;color:#116329;border:1px solid #72c58a}
+.invalid{background:#fdeaea;color:#a31313;border:1px solid #e69a9a}
+.student-photo-wrap{text-align:center;margin:8px 0 18px}
+.student-photo{display:block;width:150px;height:180px;max-width:45vw;object-fit:cover;border:2px solid #174d8a;border-radius:8px;background:#fff;margin:0 auto 7px}
+.photo-caption{font-size:12px;color:#64748b;margin:0}
+.row{padding:9px 4px;border-bottom:1px solid #edf1f6;overflow-wrap:anywhere}
+.row b{color:#244b75}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:12px;min-width:600px}
+td,th{border:1px solid #b9c5d2;padding:8px;text-align:center}
+th{background:#edf3fa}
+footer{background:#062b55;color:white;text-align:center;padding:22px;line-height:1.7}
+footer a{color:#fff}
+.muted{color:#64748b}
+</style>
+</head>
+<body>
+<header class="top">
+<img class="logo" src="https://skill-bharat-education.com/skill-bharat-logo.jpg" alt="SKILL BHARAT EDUCATION official logo">
+<h1>SKILL BHARAT EDUCATION</h1>
+<p>Official Certificate &amp; Marksheet Verification</p>
+</header>
+<nav class="nav">
+<a href="https://skill-bharat-education.com/">Home</a>
+<a href="https://skill-bharat-education.com/#about">About</a>
+<a href="https://skill-bharat-education.com/#contact">Contact</a>
+</nav>
+<main>
+<section class="panel">
+<h2>Verify Certificate or Marksheet</h2>
+<p class="muted">Scan the QR code to verify automatically, or enter the number manually.</p>
+<label for="kind">Record Type</label>
+<select id="kind">
+<option value="certificate">Certificate</option>
+<option value="marksheet">Marksheet</option>
+</select>
+<label id="recordLabel" for="recordId">Certificate No</label>
+<input id="recordId" placeholder="Enter Certificate No" autocomplete="off">
+<button id="check" type="button">Verify Record</button>
+<p id="message" aria-live="polite"></p>
+</section>
+<section class="panel" id="result" hidden></section>
+</main>
+<footer>
+<b>SKILL BHARAT EDUCATION</b><br>
+Tehatta, Nadia, West Bengal 741160, India<br>
+Helpline: <a href="tel:+919733072116">+91 97330 72116</a><br>
+WhatsApp: <a href="https://wa.me/919733072116">Chat on WhatsApp</a><br>
+Email: <a href="mailto:bharatskill48@gmail.com">bharatskill48@gmail.com</a><br>
+Call Support: Monday–Saturday, 9:00 AM–5:00 PM IST
+</footer>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js';
+import {
+  getFirestore,doc,getDoc,collection,query,where,getDocs,limit
+} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js';
+
+const firebaseConfig={
+apiKey:'AIzaSyANDIonBbPmuKlpPcBSyp-BnPMZoopw3dM',
+authDomain:'skill-bharat-education.firebaseapp.com',
+projectId:'skill-bharat-education',
+storageBucket:'skill-bharat-education.firebasestorage.app',
+messagingSenderId:'292780588433',
+appId:'1:292780588433:web:b0b06af616ec92e6266e30'
+};
+const db=getFirestore(initializeApp(firebaseConfig));
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+
+function updateSearchLabel(){
+  const isMarksheet=$('kind').value==='marksheet';
+  $('recordLabel').textContent=isMarksheet?'Marksheet No. / QR Document ID':'Certificate No';
+  $('recordId').placeholder=isMarksheet?'Enter Marksheet No. (e.g. SBE/MS/2026/00001)':'Enter Certificate No';
+}
+function addRow(parent,label,value){
+const d=document.createElement('div');d.className='row';
+const b=document.createElement('b');b.textContent=label+': ';
+d.append(b,document.createTextNode(value==null||value===''?'—':String(value)));
+parent.append(d);
+}
+function showStatus(parent,ok,text){
+const p=document.createElement('p');p.className='status '+(ok?'valid':'invalid');p.textContent=text;parent.append(p);
+}
+function getPhotoValue(d){
+return d?.photoDataUrl||d?.photoUrl||d?.photoURL||d?.studentPhotoUrl||d?.studentPhoto||d?.profilePhoto||'';
+}
+function showStudentPhoto(parent,src){
+if(!src||typeof src!=='string')return;
+const wrap=document.createElement('div');wrap.className='student-photo-wrap';
+const img=document.createElement('img');img.className='student-photo';img.alt='Student Photograph';img.src=src;img.onerror=()=>wrap.remove();
+const caption=document.createElement('p');caption.className='photo-caption';caption.textContent='Student Photograph';
+wrap.append(img,caption);parent.append(wrap);
+}
+function showSubjects(parent,subjects){
+const wrap=document.createElement('div');wrap.className='tablewrap';
+const table=document.createElement('table');
+table.innerHTML=`<thead><tr><th>Sl. No.</th><th>Subject</th><th>Year / Sem</th><th>Max Marks</th><th>Theory</th><th>Practical</th><th>Viva</th><th>Obtained</th></tr></thead>`;
+const tbody=document.createElement('tbody');
+(Array.isArray(subjects)?subjects:[]).forEach((s,i)=>{
+const theory=Number(s.theory)||0,practical=Number(s.practical)||0,viva=Number(s.viva)||0;
+const values=[i+1,s.subject||s.name||'',s.yearSem||s.year||s.semester||'',s.max||0,theory,practical,viva,theory+practical+viva];
+const tr=document.createElement('tr');
+values.forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.append(td);});
+tbody.append(tr);
+});
+table.append(tbody);wrap.append(table);parent.append(wrap);
+}
+
+async function getMarksheetRecord(searchValue){
+  // Keep existing QR links working: first try the Firestore document ID.
+  let snap=await getDoc(doc(db,'publicMarksheets',searchValue));
+  if(snap.exists())return snap;
+
+  // Manual student search: find the public record by its displayed Marksheet No.
+  const marksheetQuery=query(
+    collection(db,'publicMarksheets'),
+    where('marksheetNo','==',searchValue),
+    limit(1)
+  );
+  const matches=await getDocs(marksheetQuery);
+  return matches.empty?null:matches.docs[0];
+}
+
+async function verify(){
+const type=$('kind').value;
+const id=$('recordId').value.trim();
+const msg=$('message'),out=$('result'),btn=$('check');
+out.hidden=true;out.replaceChildren();
+if(!id){msg.textContent='Please enter the record number.';return;}
+btn.disabled=true;msg.textContent='Checking official records…';
+try{
+let snap=null;
+if(type==='certificate'){
+snap=await getDoc(doc(db,'certificates',id));
+}else{
+snap=await getMarksheetRecord(id);
+}
+msg.textContent='';out.hidden=false;
+const heading=document.createElement('h2');
+heading.textContent=type==='certificate'?'Certificate Details':'Marksheet Details';
+out.append(heading);
+if(!snap||!snap.exists()){
+showStatus(out,false,'INVALID — No published record found');
+addRow(out,type==='certificate'?'Certificate No':'Marksheet No',id);
+return;
+}
+const d=snap.data();
+showStudentPhoto(out,getPhotoValue(d));
+if(type==='certificate'){
+const ok=String(d.status||'').toLowerCase()==='valid';
+showStatus(out,ok,ok?'VALID / VERIFIED':'INVALID / UNVERIFIED');
+[
+['Certificate No',d.certificateNo||d.serialNumber||id],
+['Student Name',d.studentName],['Roll No',d.rollNo],
+['Registration ID',d.registrationId],['Father’s Name',d.fatherName],
+['Date of Birth',d.dob],['State',d.state],['District',d.district],
+['Course',d.course],['Duration',d.duration],['Issue Date',d.issueDate],['Status',d.status]
+].forEach(x=>addRow(out,...x));
+}else{
+showStatus(out,true,'PUBLISHED MARKSHEET — RECORD FOUND');
+[
+['Marksheet No',d.marksheetNo||id],
+['Student Name',d.studentName],['Roll No',d.rollNo],
+['Registration ID',d.registrationId],['Father’s Name',d.fatherName],
+['Course',d.course],['Session',d.session],
+['Year / Semester',d.yearSem||d.year||d.semester],
+['Total Maximum Marks',d.totalMax],['Total Obtained Marks',d.totalObtained],
+['Percentage',(Number(d.percentage)||0).toFixed(2)+'%'],
+['Grade',d.grade],['Overall Result',d.result],['Issue Date',d.issueDate]
+].forEach(x=>addRow(out,...x));
+showSubjects(out,d.subjects);
+}
+}catch(e){
+console.error('Verification error:',e);
+msg.textContent='Verification failed: '+(e.code==='permission-denied'?'Public Firestore read permission is not enabled.':'Please try again later.');
+}finally{btn.disabled=false;}
+}
+$('check').addEventListener('click',verify);
+$('recordId').addEventListener('keydown',e=>{if(e.key==='Enter')verify();});
+$('kind').addEventListener('change',updateSearchLabel);
+updateSearchLabel();
+
+// QR URL support: existing QR document IDs continue to work.
+const rawType=(params.get('type')||(params.has('marksheet')?'marksheet':'certificate')).toLowerCase();
+const rawId=params.get('verify')||params.get('marksheet')||params.get('id')||'';
+$('kind').value=rawType==='marksheet'?'marksheet':'certificate';
+updateSearchLabel();
+if(rawId){$('recordId').value=rawId;verify();}
+</script>
+</body>
+</html>
